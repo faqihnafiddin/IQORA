@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { RotateCcw, Sparkles } from "lucide-react";
+import { RotateCcw, Sparkles, CheckCircle2 } from "lucide-react";
 
 const DZIKIR_PRESETS = [
   {
@@ -43,22 +43,36 @@ export default function DzikirModule() {
   const [count, setCount] = useState(0);
 
   const active = DZIKIR_PRESETS.find((d) => d.id === activeId) ?? DZIKIR_PRESETS[0];
+  const progress = Math.min(100, Math.round((count / active.target) * 100));
+  const isCompleted = count >= active.target;
 
   const handleSelectPreset = (id: string) => {
     setActiveId(id);
     setCount(0);
   };
 
+  const handleIncrement = () => {
+    const next = count + 1;
+    setCount(next);
+    if (typeof navigator !== "undefined" && "vibrate" in navigator) {
+      if (next === active.target) {
+        navigator.vibrate([60, 40, 60]);
+      } else {
+        navigator.vibrate(20);
+      }
+    }
+  };
+
   return (
     <div className="space-y-5">
       <div className="card-parchment rounded-3xl p-5 sm:p-6">
         <div className="flex items-center gap-2.5">
-          <Sparkles className="w-6 h-6 text-[#a68136]" />
+          <Sparkles className="w-6 h-6 text-[#825f1b]" />
           <h1 className="text-xl sm:text-2xl font-black text-[#33281d]">
             Dzikir &amp; Tasbih Digital
           </h1>
         </div>
-        <p className="text-sm text-[#7a6855] mt-1">
+        <p className="text-sm text-[#6b5947] mt-1">
           Pilih bacaan dzikir dan ketuk tombol hitung untuk mencatat jumlah
           dzikir Anda.
         </p>
@@ -86,32 +100,55 @@ export default function DzikirModule() {
           {active.arabic}
         </div>
         <div>
-          <div className="font-extrabold text-base text-[#a68136]">
+          <div className="font-extrabold text-base text-[#825f1b]">
             {active.latin}
           </div>
-          <div className="text-xs text-[#7a6855] mt-0.5">{active.meaning}</div>
+          <div className="text-xs text-[#6b5947] mt-0.5">{active.meaning}</div>
         </div>
 
-        <div className="py-2">
-          <div className="text-5xl font-black text-[#33281d]">{count}</div>
-          <div className="text-xs font-semibold text-[#9a8670] mt-1">
-            Target: {active.target} kali
+        <div className="space-y-2 py-1">
+          <div className="text-5xl font-black text-[#33281d] tabular-nums">
+            {count}
           </div>
+          <div className="text-xs font-semibold text-[#6b5947]">
+            Target: {active.target} kali ({progress}%)
+          </div>
+          <div
+            className="w-full h-2.5 rounded-full bg-[#efe4c8] overflow-hidden border border-[#e5d8bc]"
+            role="progressbar"
+            aria-valuenow={progress}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label="Progres dzikir"
+          >
+            <div
+              className={`h-full transition-all duration-200 rounded-full ${
+                isCompleted ? "bg-emerald-600" : "bg-[#9c7424]"
+              }`}
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+          {isCompleted && (
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800">
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              Alhamdulillah, target {active.target}x tercapai!
+            </div>
+          )}
         </div>
 
-        <div className="flex items-center justify-center gap-3">
+        <div className="flex flex-col-reverse sm:flex-row items-center justify-center gap-3 pt-1">
           <button
             type="button"
             onClick={() => setCount(0)}
-            className="btn-3d-white px-4 py-3 rounded-2xl text-sm font-bold flex items-center gap-1.5"
+            className="btn-3d-white w-full sm:w-auto px-5 py-3.5 rounded-2xl text-sm font-bold flex items-center justify-center gap-1.5"
           >
             <RotateCcw className="w-4 h-4" />
             Reset
           </button>
           <button
             type="button"
-            onClick={() => setCount((c) => c + 1)}
-            className="btn-3d-gold px-8 py-3 rounded-2xl text-base font-black"
+            onClick={handleIncrement}
+            className="btn-3d-gold w-full sm:w-auto px-10 py-4 rounded-2xl text-base font-black"
           >
             + Hitung Dzikir
           </button>

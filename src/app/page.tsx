@@ -25,24 +25,51 @@ import {
   KISAH_NABI_LIST,
   KISAH_SAHABAT_LIST,
 } from "@/data/islamicContent";
-import { MenuId } from "@/lib/menus";
+import { MENU_ITEMS, MenuId } from "@/lib/menus";
 
 const STORAGE_KEY = "iqora_stars_v1";
+const VALID_MENU_IDS = new Set<MenuId>(MENU_ITEMS.map((m) => m.id));
+
+function getMenuFromHash(): MenuId {
+  if (typeof window === "undefined") return "home";
+  const hash = window.location.hash.replace(/^#/, "") as MenuId;
+  return VALID_MENU_IDS.has(hash) ? hash : "home";
+}
 
 export default function Page() {
   const [activeMenu, setActiveMenu] = useState<MenuId>("home");
   const [starsBySurah, setStarsBySurah] = useState<Record<number, number>>({});
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        setStarsBySurah(JSON.parse(raw));
-      }
-    } catch {
-      // Ignore storage errors
-    }
+    const onHashChange = () => setActiveMenu(getMenuFromHash());
+    queueMicrotask(onHashChange);
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
+
+  useEffect(() => {
+    queueMicrotask(() => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          setStarsBySurah(JSON.parse(raw));
+        }
+      } catch {
+        // Ignore storage errors
+      }
+    });
+  }, []);
+
+  const handleSelectMenu = (id: MenuId) => {
+    setActiveMenu(id);
+    if (typeof window !== "undefined") {
+      const nextHash = id === "home" ? "" : `#${id}`;
+      if (window.location.hash !== nextHash) {
+        window.history.pushState(null, "", nextHash || window.location.pathname);
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
 
   const handleCompleteSurah = (surahId: number, stars: number) => {
     setStarsBySurah((prev) => {
@@ -78,7 +105,7 @@ export default function Page() {
           <HomeView
             totalStars={totalStars}
             completedSurahs={completedSurahs}
-            onSelectMenu={setActiveMenu}
+            onSelectMenu={handleSelectMenu}
           />
         );
       case "susun-kalam":
@@ -101,6 +128,7 @@ export default function Page() {
       case "doa":
         return (
           <ListContentModule
+            key="doa"
             title="Doa Harian"
             description="Kumpulan doa sehari-hari beserta bacaan latin, arti, dan sumbernya."
             entries={DOA_LIST}
@@ -109,6 +137,7 @@ export default function Page() {
       case "hadits":
         return (
           <ListContentModule
+            key="hadits"
             title="Hadits Pilihan"
             description="Koleksi hadits shahih lengkap dengan perawi dan terjemahan."
             entries={HADITS_LIST}
@@ -117,6 +146,7 @@ export default function Page() {
       case "ramadhan":
         return (
           <ListContentModule
+            key="ramadhan"
             title="Panduan Ramadhan"
             description="Niat puasa, doa berbuka, dan amalan utama di bulan Ramadhan."
             entries={RAMADHAN_LIST}
@@ -125,6 +155,7 @@ export default function Page() {
       case "umroh":
         return (
           <ListContentModule
+            key="umroh"
             title="Panduan Umroh"
             description="Tata cara, niat ihram, talbiyah, thawaf, dan sa'i."
             entries={UMROH_LIST}
@@ -133,6 +164,7 @@ export default function Page() {
       case "sholat":
         return (
           <ListContentModule
+            key="sholat"
             title="Tata Cara Sholat"
             description="Panduan gerakan dan bacaan sholat dari takbir hingga salam."
             entries={SHOLAT_LIST}
@@ -141,6 +173,7 @@ export default function Page() {
       case "jenazah":
         return (
           <ListContentModule
+            key="jenazah"
             title="Pengurusan Jenazah"
             description="Panduan memandikan, mengkafani, menyolatkan, dan menguburkan jenazah."
             entries={JENAZAH_LIST}
@@ -149,6 +182,7 @@ export default function Page() {
       case "kisah-nabi":
         return (
           <ListContentModule
+            key="kisah-nabi"
             title="Kisah Nabi & Rasul"
             description="Sirah dan keteladanan para Nabi dan Rasul Allah."
             entries={KISAH_NABI_LIST}
@@ -157,6 +191,7 @@ export default function Page() {
       case "kisah-sahabat":
         return (
           <ListContentModule
+            key="kisah-sahabat"
             title="Kisah Sahabat Nabi"
             description="Kisah inspiratif para sahabat utama Rasulullah SAW."
             entries={KISAH_SAHABAT_LIST}
@@ -179,7 +214,7 @@ export default function Page() {
   return (
     <AppShell
       activeMenu={activeMenu}
-      onSelectMenu={setActiveMenu}
+      onSelectMenu={handleSelectMenu}
       totalStars={totalStars}
     >
       {renderContent()}

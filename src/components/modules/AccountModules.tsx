@@ -1,7 +1,7 @@
 "use client";
 
-import React from "react";
-import { User, Settings, Heart, Star, Trash2 } from "lucide-react";
+import React, { useState } from "react";
+import { User, Settings, Heart, Star, Trash2, CheckCircle2 } from "lucide-react";
 
 interface ProfilModuleProps {
   totalStars: number;
@@ -49,37 +49,81 @@ interface PengaturanModuleProps {
 }
 
 export function PengaturanModule({ onResetProgress }: PengaturanModuleProps) {
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [resetDone, setResetDone] = useState(false);
+
+  const handleConfirmReset = () => {
+    onResetProgress();
+    setConfirmReset(false);
+    setResetDone(true);
+    setTimeout(() => setResetDone(false), 3000);
+  };
+
   return (
     <div className="space-y-4">
       <div className="card-parchment rounded-3xl p-5 sm:p-6">
         <div className="flex items-center gap-2.5">
-          <Settings className="w-6 h-6 text-[#a68136]" />
+          <Settings className="w-6 h-6 text-[#825f1b]" />
           <h1 className="text-xl sm:text-2xl font-black text-[#33281d]">
             Pengaturan
           </h1>
         </div>
-        <p className="text-sm text-[#7a6855] mt-1">
+        <p className="text-sm text-[#6b5947] mt-1">
           Kelola preferensi dan data progres aplikasi IQORA.
         </p>
       </div>
 
-      <div className="card-parchment rounded-2xl p-5 flex items-center justify-between gap-4">
-        <div>
-          <div className="font-extrabold text-sm text-[#33281d]">
-            Reset Progres Bintang
+      <div className="card-parchment rounded-2xl p-5 space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div className="font-extrabold text-sm text-[#33281d]">
+              Reset Progres Bintang
+            </div>
+            <div className="text-xs text-[#6b5947]">
+              Hapus semua bintang dan riwayat surah yang sudah diselesaikan.
+            </div>
           </div>
-          <div className="text-xs text-[#7a6855]">
-            Hapus semua bintang dan riwayat surah yang sudah diselesaikan.
-          </div>
+          {!confirmReset ? (
+            <button
+              type="button"
+              onClick={() => setConfirmReset(true)}
+              className="btn-3d-white px-4 py-2 rounded-xl text-xs font-bold text-rose-700 flex items-center gap-1.5 shrink-0 self-start sm:self-center"
+            >
+              <Trash2 className="w-4 h-4" />
+              Reset
+            </button>
+          ) : (
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setConfirmReset(false)}
+                className="btn-3d-white px-3.5 py-2 rounded-xl text-xs font-bold"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmReset}
+                className="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white border border-rose-700 shadow-[0_3px_0_#9f1239] hover:bg-rose-700 active:translate-y-0.5 transition-all"
+              >
+                Ya, Hapus Semua
+              </button>
+            </div>
+          )}
         </div>
-        <button
-          type="button"
-          onClick={onResetProgress}
-          className="btn-3d-white px-4 py-2 rounded-xl text-xs font-bold text-rose-600 flex items-center gap-1.5 shrink-0"
-        >
-          <Trash2 className="w-4 h-4" />
-          Reset
-        </button>
+
+        {confirmReset && (
+          <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700">
+            Tindakan ini akan menghapus seluruh bintang yang sudah terkumpul dan tidak dapat dibatalkan.
+          </div>
+        )}
+
+        {resetDone && (
+          <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800 flex items-center gap-1.5">
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            Progres bintang berhasil direset.
+          </div>
+        )}
       </div>
     </div>
   );

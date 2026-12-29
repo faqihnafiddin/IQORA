@@ -29,6 +29,15 @@ body {
   line-height: 2;
 }
 
+/* Accessible keyboard focus ring */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid #9c7424;
+  outline-offset: 2px;
+}
+
 /* 3D Tactile Buttons */
 .btn-3d-white {
   background-color: #ffffff;
@@ -48,20 +57,20 @@ body {
 }
 
 .btn-3d-gold {
-  background-color: #c8a253;
+  background-color: #9c7424;
   color: #ffffff;
-  border: 1.5px solid #b08b3e;
-  box-shadow: 0 3px 0 #94712a;
+  border: 1.5px solid #825f1b;
+  box-shadow: 0 3px 0 #684b12;
   transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
 }
 
 .btn-3d-gold:hover:not(:disabled) {
-  background-color: #d4ae5e;
+  background-color: #ad822b;
 }
 
 .btn-3d-gold:active:not(:disabled) {
   transform: translateY(2px);
-  box-shadow: 0 1px 0 #94712a;
+  box-shadow: 0 1px 0 #684b12;
 }
 
 .card-parchment {

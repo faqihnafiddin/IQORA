@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { ArrowLeft, RotateCcw, CheckCircle2, Sparkles, Star } from "lucide-react";
+import { ArrowLeft, RotateCcw, CheckCircle2, Sparkles, Star, Lightbulb } from "lucide-react";
 import { SURAHS, SurahData } from "@/data/surahs";
 
 interface SusunKalamGameProps {
@@ -28,6 +28,7 @@ export default function SusunKalamGame({
   const [status, setStatus] = useState<"idle" | "correct" | "wrong">("idle");
   const [mistakes, setMistakes] = useState(0);
   const [finished, setFinished] = useState(false);
+  const [confirmExit, setConfirmExit] = useState(false);
 
   const currentAyah = selectedSurah?.ayat[ayahIndex] ?? null;
 
@@ -44,6 +45,7 @@ export default function SusunKalamGame({
     setStatus("idle");
     setMistakes(0);
     setFinished(false);
+    setConfirmExit(false);
   };
 
   const handlePickWord = (id: string) => {
@@ -56,6 +58,33 @@ export default function SusunKalamGame({
     if (status === "correct") return;
     setStatus("idle");
     setSelectedIds((prev) => prev.filter((item) => item !== id));
+  };
+
+  const handleHint = () => {
+    if (!currentAyah || status === "correct") return;
+    // Find first index where selected word is missing or wrong
+    let prefixLen = 0;
+    while (
+      prefixLen < selectedIds.length &&
+      prefixLen < currentAyah.words.length
+    ) {
+      const chosenWord = shuffledPool.find((p) => p.id === selectedIds[prefixLen])?.word;
+      if (chosenWord === currentAyah.words[prefixLen]) {
+        prefixLen++;
+      } else {
+        break;
+      }
+    }
+    const validPrefix = selectedIds.slice(0, prefixLen);
+    if (prefixLen >= currentAyah.words.length) return;
+    const targetWord = currentAyah.words[prefixLen];
+    const nextPoolItem = shuffledPool.find(
+      (p) => p.word === targetWord && !validPrefix.includes(p.id)
+    );
+    if (nextPoolItem) {
+      setSelectedIds([...validPrefix, nextPoolItem.id]);
+      setStatus("idle");
+    }
   };
 
   const handleCheck = () => {
@@ -81,6 +110,7 @@ export default function SusunKalamGame({
       setAyahIndex((i) => i + 1);
       setSelectedIds([]);
       setStatus("idle");
+      setConfirmExit(false);
     } else {
       const earnedStars = mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1;
       onCompleteSurah(selectedSurah.id, earnedStars);
@@ -195,13 +225,25 @@ export default function SusunKalamGame({
     );
   }
 
+  const progressPercent = Math.round(
+    ((ayahIndex + (status === "correct" ? 1 : 0)) / selectedSurah.ayat.length) * 100
+  );
+
+  const handleBackClick = () => {
+    if (ayahIndex > 0 || selectedIds.length > 0) {
+      setConfirmExit(true);
+    } else {
+      setSelectedSurah(null);
+    }
+  };
+
   return (
     <div className="space-y-4">
       {/* Top Bar */}
       <div className="flex items-center justify-between gap-3">
         <button
           type="button"
-          onClick={() => setSelectedSurah(null)}
+          onClick={handleBackClick}
           className="btn-3d-white px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5"
         >
           <ArrowLeft className="w-4 h-4" />
@@ -213,10 +255,53 @@ export default function SusunKalamGame({
         </div>
       </div>
 
+      {/* Progress Bar */}
+      <div
+        className="w-full h-2.5 rounded-full bg-[#efe4c8] overflow-hidden border border-[#e5d8bc]"
+        role="progressbar"
+        aria-valuenow={progressPercent}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-label="Progres ayat"
+      >
+        <div
+          className="h-full bg-[#9c7424] transition-all duration-300 rounded-full"
+          style={{ width: `${progressPercent}%` }}
+        />
+      </div>
+
+      {/* Exit Confirmation Banner */}
+      {confirmExit && (
+        <div className="card-parchment rounded-2xl p-4 bg-amber-50/90 border-amber-300 flex flex-wrap items-center justify-between gap-3">
+          <span className="text-xs font-bold text-[#33281d]">
+            Keluar dari Surah {selectedSurah.name}? Progres ayat saat ini belum tersimpan.
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setConfirmExit(false)}
+              className="btn-3d-white px-3 py-1.5 rounded-xl text-xs font-bold"
+            >
+              Lanjut Main
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setConfirmExit(false);
+                setSelectedSurah(null);
+              }}
+              className="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-700"
+            >
+              Ya, Keluar
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Game Card */}
       <div className="card-parchment rounded-3xl p-5 sm:p-6 space-y-5">
         <div className="bg-[#f9f1dc] border border-[#e5d8bc] rounded-2xl p-4 text-center">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-[#9a8670] mb-1">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-[#6b5947] mb-1">
             Terjemahan Ayat
           </div>
           <p className="text-sm sm:text-base font-medium text-[#33281d]">
@@ -226,7 +311,7 @@ export default function SusunKalamGame({
 
         {/* Answer Drop Zone (RTL) */}
         <div>
-          <div className="text-xs font-bold text-[#7a6855] mb-2">
+          <div className="text-xs font-bold text-[#6b5947] mb-2">
             Susunan Jawaban (klik kata untuk menghapus):
           </div>
           <div
@@ -240,19 +325,33 @@ export default function SusunKalamGame({
             }`}
           >
             {selectedIds.length === 0 ? (
-              <span className="text-xs text-[#9a8670] mx-auto" dir="ltr">
+              <span className="text-xs text-[#6b5947] mx-auto" dir="ltr">
                 Pilih potongan kata di bawah untuk menyusun ayat...
               </span>
             ) : (
-              selectedIds.map((id) => {
+              selectedIds.map((id, idx) => {
                 const item = shuffledPool.find((p) => p.id === id);
                 if (!item) return null;
+                const isWrongSlot =
+                  status === "wrong" &&
+                  currentAyah &&
+                  item.word !== currentAyah.words[idx];
+                const isRightSlot =
+                  status === "wrong" &&
+                  currentAyah &&
+                  item.word === currentAyah.words[idx];
                 return (
                   <button
                     key={id}
                     type="button"
                     onClick={() => handleRemoveWord(id)}
-                    className="btn-3d-white px-3.5 py-1.5 rounded-xl font-arabic text-xl sm:text-2xl text-[#33281d]"
+                    className={`px-3.5 py-1.5 rounded-xl font-arabic text-xl sm:text-2xl text-[#33281d] transition-colors ${
+                      isWrongSlot
+                        ? "bg-rose-100 border-2 border-rose-500"
+                        : isRightSlot
+                        ? "bg-emerald-50 border-2 border-emerald-500"
+                        : "btn-3d-white"
+                    }`}
                   >
                     {item.word}
                   </button>
@@ -264,7 +363,7 @@ export default function SusunKalamGame({
 
         {/* Word Pool (RTL) */}
         <div>
-          <div className="text-xs font-bold text-[#7a6855] mb-2">
+          <div className="text-xs font-bold text-[#6b5947] mb-2">
             Potongan Kata:
           </div>
           <div dir="rtl" className="flex flex-wrap items-center gap-2.5">
@@ -299,15 +398,24 @@ export default function SusunKalamGame({
               </span>
             )}
             {status === "wrong" && (
-              <span className="text-sm font-bold text-rose-600">
-                Urutan belum tepat, coba lagi ya.
+              <span className="text-sm font-bold text-rose-700">
+                Urutan belum tepat — kata bertanda merah perlu diperbaiki.
               </span>
             )}
           </div>
 
-          <div className="flex items-center gap-2.5 ml-auto">
+          <div className="flex flex-wrap items-center gap-2 ml-auto">
             {status !== "correct" ? (
               <>
+                <button
+                  type="button"
+                  onClick={handleHint}
+                  className="btn-3d-white px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1 text-[#825f1b]"
+                  title="Bantu letakkan kata berikutnya yang benar"
+                >
+                  <Lightbulb className="w-3.5 h-3.5" />
+                  Petunjuk
+                </button>
                 <button
                   type="button"
                   onClick={() => {

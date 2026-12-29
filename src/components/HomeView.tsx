@@ -157,10 +157,12 @@ export default function HomeView({
             <BookOpen className="w-6 h-6" />
           </div>
           <div>
-            <div className="text-xs font-semibold text-[#7a6855]">
+            <div className="text-xs font-semibold text-[#6b5947]">
               Modul Tersedia
             </div>
-            <div className="text-2xl font-black text-[#33281d]">17</div>
+            <div className="text-2xl font-black text-[#33281d]">
+              {quickModules.length}
+            </div>
           </div>
         </div>
       </section>

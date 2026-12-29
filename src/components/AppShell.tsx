@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Home,
   Puzzle,
@@ -68,6 +68,15 @@ export default function AppShell({
 }: AppShellProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileOpen]);
+
   const handleSelect = (id: MenuId) => {
     onSelectMenu(id);
     setMobileOpen(false);
@@ -82,16 +91,16 @@ export default function AppShell({
         <button
           type="button"
           onClick={() => handleSelect("home")}
-          className="flex items-center gap-2.5 text-left"
+          className="flex items-center gap-2.5 text-left rounded-xl"
         >
-          <div className="w-10 h-10 rounded-xl bg-[#c8a253] border border-[#b08b3e] shadow-[0_2px_0_#94712a] flex items-center justify-center text-white font-black text-lg">
+          <div className="w-10 h-10 rounded-xl bg-[#9c7424] border border-[#825f1b] shadow-[0_2px_0_#684b12] flex items-center justify-center text-white font-black text-lg">
             ا
           </div>
           <div>
             <div className="font-black text-base tracking-tight text-[#33281d] leading-none">
               IQORA
             </div>
-            <div className="text-[11px] font-medium text-[#7a6855] mt-0.5">
+            <div className="text-[11px] font-medium text-[#6b5947] mt-0.5">
               Rangkai Kalam &amp; Ibadah
             </div>
           </div>
@@ -99,7 +108,7 @@ export default function AppShell({
         <button
           type="button"
           onClick={() => setMobileOpen(false)}
-          className="lg:hidden w-8 h-8 rounded-lg flex items-center justify-center text-[#7a6855] hover:bg-[#f3ead3]"
+          className="lg:hidden w-8 h-8 rounded-lg flex items-center justify-center text-[#6b5947] hover:bg-[#f3ead3]"
           aria-label="Tutup Menu"
         >
           <X className="w-5 h-5" />
@@ -108,19 +117,19 @@ export default function AppShell({
 
       {/* Stars Summary */}
       <div className="px-4 py-2.5 bg-[#f9f1dc]/70 border-b border-[#e5d8bc] flex items-center justify-between text-xs">
-        <span className="font-semibold text-[#7a6855]">Total Bintang</span>
-        <span className="font-extrabold text-[#a68136] flex items-center gap-1">
+        <span className="font-semibold text-[#6b5947]">Total Bintang</span>
+        <span className="font-extrabold text-[#825f1b] flex items-center gap-1">
           ★ {totalStars}
         </span>
       </div>
 
       {/* Menu List */}
-      <nav className="flex-1 overflow-y-auto p-3 space-y-4">
+      <nav aria-label="Navigasi Utama" className="flex-1 overflow-y-auto p-3 space-y-4">
         {categories.map((cat) => {
           const items = MENU_ITEMS.filter((m) => m.category === cat);
           return (
             <div key={cat}>
-              <div className="px-2.5 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-[#9a8670]">
+              <div className="px-2.5 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-[#6b5947]">
                 {CATEGORY_LABELS[cat]}
               </div>
               <div className="space-y-1">
@@ -131,16 +140,17 @@ export default function AppShell({
                     <button
                       key={item.id}
                       type="button"
+                      aria-current={isActive ? "page" : undefined}
                       onClick={() => handleSelect(item.id)}
                       className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-semibold transition-all text-left ${
                         isActive
-                          ? "bg-[#c8a253] text-white shadow-[0_2px_0_#94712a]"
-                          : "text-[#4a3b2c] hover:bg-[#f3ead3]"
+                          ? "bg-[#9c7424] text-white shadow-[0_2px_0_#684b12]"
+                          : "text-[#33281d] hover:bg-[#f3ead3]"
                       }`}
                     >
                       <Icon
                         className={`w-4 h-4 shrink-0 ${
-                          isActive ? "text-white" : "text-[#a68136]"
+                          isActive ? "text-white" : "text-[#825f1b]"
                         }`}
                       />
                       <span className="flex-1 truncate">{item.label}</span>
@@ -149,7 +159,7 @@ export default function AppShell({
                           className={`text-[10px] px-1.5 py-0.5 rounded-md font-bold ${
                             isActive
                               ? "bg-white/25 text-white"
-                              : "bg-[#f3ead3] text-[#a68136]"
+                              : "bg-[#f3ead3] text-[#825f1b]"
                           }`}
                         >
                           {item.badge}
@@ -174,6 +184,7 @@ export default function AppShell({
           type="button"
           onClick={() => setMobileOpen(true)}
           aria-label="Buka Menu"
+          aria-expanded={mobileOpen}
           className="w-9 h-9 rounded-xl btn-3d-white flex items-center justify-center shrink-0"
         >
           <Menu className="w-4 h-4" />
