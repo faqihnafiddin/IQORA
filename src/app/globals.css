@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+:root {
+  --background: #fdf8ea;
+  --foreground: #33281d;
+  --card: #fffdf7;
+  --border-warm: #e5d8bc;
+  --gold: #c8a253;
+  --gold-dark: #a68136;
+  --muted: #7a6855;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-arabic: var(--font-amiri), "Amiri", "Traditional Arabic", serif;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+.font-arabic {
+  font-family: var(--font-arabic);
+  direction: rtl;
+  line-height: 2;
+}
+
+/* 3D Tactile Buttons */
+.btn-3d-white {
+  background-color: #ffffff;
+  color: #33281d;
+  border: 1.5px solid #e5d8bc;
+  box-shadow: 0 3px 0 #dfd0b0;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+}
+
+.btn-3d-white:hover:not(:disabled) {
+  background-color: #fffbf0;
+}
+
+.btn-3d-white:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #dfd0b0;
+}
+
+.btn-3d-gold {
+  background-color: #c8a253;
+  color: #ffffff;
+  border: 1.5px solid #b08b3e;
+  box-shadow: 0 3px 0 #94712a;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+}
+
+.btn-3d-gold:hover:not(:disabled) {
+  background-color: #d4ae5e;
+}
+
+.btn-3d-gold:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #94712a;
+}
+
+.card-parchment {
+  background-color: #fffdf7;
+  border: 1.5px solid #e5d8bc;
+  box-shadow: 0 3px 0 #dfd0b0, 0 8px 20px rgba(58, 42, 24, 0.04);
+}
